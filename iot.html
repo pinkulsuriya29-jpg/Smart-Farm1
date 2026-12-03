@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IOT VISION Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/apexcharts/3.45.1/apexcharts.min.js"></script>
+<style>
+/* ===== THEME ===== */
+:root{--bg1:#060B28;--bg2:#0F1535;--blue:#0075FF;--cyan:#21D4FD;--green:#01B574;--red:#E31A1A;--orange:#FFB547;--white:#fff;--gray:#A0AEC0;
+--card:linear-gradient(127deg,rgba(6,11,40,.94),rgba(10,14,35,.49));--border:rgba(255,255,255,.08)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Plus Jakarta Sans",Inter,sans-serif;color:var(--white);background:linear-gradient(160deg,var(--bg1),var(--bg2));min-height:100vh;display:flex;position:relative}
+body::before{content:"";position:fixed;top:-10%;right:5%;width:55vw;height:55vw;background:radial-gradient(circle,rgba(0,117,255,.3),transparent 65%);pointer-events:none}
+.card{background:var(--card);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--border);border-radius:20px;padding:20px;box-shadow:0 20px 27px rgba(0,0,0,.05);transition:.25s;position:relative}
+.card:hover{transform:translateY(-4px);box-shadow:0 10px 30px rgba(0,117,255,.25)}
+h3{font-size:18px;font-weight:700}.sub,.lbl{color:var(--gray);font-size:12px}
+.ico{width:42px;height:42px;border-radius:12px;background:var(--blue);display:grid;place-items:center;font-size:18px;flex:none}
+/* sidebar */
+aside{width:260px;padding:24px 16px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:6px;z-index:5;transition:.3s;flex:none}
+aside.min{width:84px}aside.min .t{display:none}
+.logo{font-weight:700;letter-spacing:3px;font-size:14px;text-align:center;padding:10px 0 18px;border-bottom:1px solid var(--border);margin-bottom:10px;cursor:pointer}
+.mi{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:15px;color:var(--gray);font-size:14px;font-weight:600;cursor:pointer}
+.mi .ico{background:#0F1535;width:34px;height:34px;font-size:15px}
+.mi.on{background:rgba(255,255,255,.06);color:#fff}.mi.on .ico{background:var(--blue)}
+.sec{font-size:12px;font-weight:700;margin:14px 12px 4px}
+.help{margin-top:auto;border-radius:20px;padding:16px;background:linear-gradient(135deg,var(--blue),var(--cyan) 140%);font-size:13px}
+.help button{margin-top:10px;width:100%;border:0;border-radius:12px;padding:8px;font-weight:700;cursor:pointer}
+/* main */
+main{flex:1;padding:20px 24px;min-width:0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.top .bc{font-size:12px;color:var(--gray)}.top .bc b{color:#fff;font-size:14px;display:block}
+.tr{display:flex;gap:10px;align-items:center}
+.tr input{background:rgba(15,21,53,.8);border:1px solid var(--border);border-radius:15px;padding:9px 14px;color:#fff;width:200px;font-family:inherit}
+.tr span{color:var(--gray);font-size:13px;cursor:pointer}
+.grid{display:grid;gap:20px;margin-bottom:20px}
+.g4{grid-template-columns:repeat(4,1fr)}.g3{grid-template-columns:1.5fr 1fr 1fr}.g2{grid-template-columns:1.6fr 1fr}.g2b{grid-template-columns:1.6fr 1fr}
+.stat{display:flex;justify-content:space-between;align-items:center}
+.stat b{font-size:22px;display:block;margin-top:2px}.up{color:var(--green);font-size:13px}.dn{color:var(--red);font-size:13px}
+.welcome{background:linear-gradient(rgba(6,11,40,.3),rgba(6,11,40,.85)),radial-gradient(circle at 70% 30%,#0075FF 0,transparent 45%),radial-gradient(circle at 30% 80%,#21D4FD 0,transparent 40%),#0a0e23;display:flex;flex-direction:column;justify-content:flex-end;min-height:230px}
+.welcome h3{font-size:24px}.welcome a{margin-top:14px;color:#fff;font-weight:700;font-size:13px;cursor:pointer}
+.mini{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:10px}
+.mini .lbl{display:flex;gap:6px;align-items:center}.mini b{font-size:15px;display:block;margin:2px 0 6px}
+.bar{height:4px;border-radius:4px;background:rgba(255,255,255,.1);overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--cyan));transition:width .6s}
+.ctr{text-align:center;margin-top:-70px;position:relative}.ctr b{font-size:28px;display:block}
+.sw{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);font-size:14px}
+.tg{width:46px;height:24px;border-radius:20px;background:#2d3560;position:relative;cursor:pointer;transition:.25s;border:0}
+.tg::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.25s}
+.tg.on{background:var(--blue);box-shadow:0 0 12px var(--blue)}.tg.on::after{left:25px}
+.tbl{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
+.tbl th{color:var(--gray);font-size:11px;text-align:left;padding:8px 6px;border-bottom:1px solid var(--border);text-transform:uppercase}
+.tbl td{padding:12px 6px;border-bottom:1px solid var(--border)}
+.badge{padding:3px 10px;border-radius:8px;font-size:11px;font-weight:700}.b-on{background:var(--green)}.b-off{background:#4a5568}.b-warn{background:var(--orange);color:#000}
+.tl{list-style:none;margin-top:12px}.tl li{display:flex;gap:12px;padding-bottom:16px;position:relative;font-size:13px}
+.tl li::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c,var(--blue));box-shadow:0 0 8px var(--c,var(--blue));margin-top:4px;flex:none}
+.tl li::after{content:"";position:absolute;left:4px;top:16px;bottom:0;width:1px;background:var(--border)}
+.tl small{display:block;color:var(--gray);font-size:11px}
+#conn{font-size:11px;padding:4px 10px;border-radius:10px;background:rgba(255,255,255,.08)}
+/* responsive */
+@media(max-width:1200px){.g4{grid-template-columns:1fr 1fr}.g3,.g2,.g2b{grid-template-columns:1fr 1fr}}
+@media(max-width:800px){aside{position:fixed;left:-270px;background:#0b1030}aside.open{left:0}.g4,.g3,.g2,.g2b{grid-template-columns:1fr}.tr input{width:120px}main{padding:14px}.menu{display:inline-block!important}}
+.menu{display:none;cursor:pointer;font-size:22px}
+
+.view{display:none}.view.on{display:block}
+.in{background:rgba(15,21,53,.8);border:1px solid var(--border);border-radius:12px;padding:10px 14px;color:#fff;font-family:inherit;width:100%;margin:6px 0 12px;font-size:14px}
+select.in option{background:#0F1535}
+.btn{background:var(--blue);color:#fff;border:0;border-radius:12px;padding:9px 16px;font-weight:700;cursor:pointer;font-family:inherit;margin:2px 6px 2px 0;font-size:13px;transition:.2s}
+.btn:hover{box-shadow:0 0 14px var(--blue)}.btn.g{background:rgba(255,255,255,.12)}.btn.r{background:var(--red)}
+.big{font-size:38px;font-weight:700;margin:8px 0}.narrow{max-width:460px}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:#0F1535;border:1px solid var(--blue);padding:12px 20px;border-radius:14px;z-index:99;opacity:0;transition:.35s;font-size:14px;box-shadow:0 0 20px rgba(0,117,255,.4)}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.mi,.tr span,.stat,.welcome a{user-select:none}.stat,.tr span{cursor:pointer}
+.tr span:hover{color:#fff}
+.lk{color:var(--cyan);font-size:12px;cursor:pointer;margin-left:8px;font-weight:600}.clk{cursor:pointer}.clk:hover{opacity:.85}
+.mdl{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;place-items:center;z-index:98;backdrop-filter:blur(4px);padding:16px}.mdl.on{display:grid}
+</style>
+</head>
+<body>
+<aside id="sb">
+  <div class="logo" onclick="sb.classList.toggle('min')">◈ <span class="t">IOT VISION</span></div>
+  <div class="mi on" data-v="dashboard"><div class="ico">▦</div><span class="t">Dashboard</span></div>
+  <div class="mi" data-v="devices"><div class="ico">⚙</div><span class="t">Devices</span></div>
+  <div class="mi" data-v="sensors"><div class="ico">◉</div><span class="t">Sensors</span></div>
+  <div class="mi" data-v="alerts"><div class="ico">🔔</div><span class="t">Alerts</span></div>
+  <div class="mi" data-v="analytics"><div class="ico">▤</div><span class="t">Analytics</span></div>
+  <div class="mi" data-v="settings"><div class="ico">☰</div><span class="t">Settings</span></div>
+  <div class="sec t">ACCOUNT</div>
+  <div class="mi" data-v="profile"><div class="ico">👤</div><span class="t">Profile</span></div>
+  <div class="mi" data-v="signin"><div class="ico">🔑</div><span class="t">Sign In</span></div>
+  <div class="mi" data-v="signup"><div class="ico">🚀</div><span class="t">Sign Up</span></div>
+  <div class="help t"><b>Need help?</b><br>Please check our docs<button onclick="window.open('https://docs.blynk.io','_blank')">DOCUMENTATION</button></div>
+</aside>
+
+<main>
+  <div class="top">
+    <div style="display:flex;gap:12px;align-items:center"><span class="menu" onclick="sb.classList.toggle('open')">☰</span><div class="bc"><a class="lk" style="margin:0;color:var(--gray)" onclick="go('dashboard')">Pages</a> / Dashboard<b>Dashboard</b></div></div>
+    <div class="tr"><span id="conn">● connecting…</span><input id="q" placeholder="Type here... (Enter)"><span onclick="go('signin')">Sign In</span><span onclick="go('settings')" title="Settings">⚙</span><span id="bell" onclick="go('alerts')" title="Alerts">🔔</span></div>
+  </div>
+
+  <div class="view on" id="v-dashboard">
+<div class="grid g4">
+    <div class="card stat" onclick="go('devices')"><div><span class="lbl">Devices Online</span><b>248 <span class="up">+5%</span></b></div><div class="ico">📡</div></div>
+    <div class="card stat" onclick="go('sensors')"><div><span class="lbl">Active Sensors</span><b>1,320 <span class="up">+12%</span></b></div><div class="ico">🌡</div></div>
+    <div class="card stat" onclick="go('alerts')"><div><span class="lbl">Alerts Today</span><b>+14 <span class="dn">-8%</span></b></div><div class="ico">⚠</div></div>
+    <div class="card stat" onclick="go('analytics')"><div><span class="lbl">Energy Usage</span><b><span id="kwh">412</span> kWh <span class="up">+8%</span></b></div><div class="ico">⚡</div></div>
+  </div>
+
+  <div class="grid g3">
+    <div class="card welcome clk" onclick="go('profile')" title="แก้ไขโปรไฟล์"><span class="sub">Welcome back,</span><h3 id="uname">IoT Student</h3><p class="sub" style="margin-top:6px">ควบคุมและตรวจสอบอุปกรณ์ผ่าน Blynk แบบเรียลไทม์</p><a onclick="event.stopPropagation();liveStatus()">View live status →</a></div>
+    <div class="card clk" onclick="netTest()"><h3>Network Health</h3><span class="sub">Blynk cloud</span><div id="gHealth"></div><div class="ctr"><div style="font-size:26px">😊</div><b id="hv">95%</b><span class="sub">Based on latency</span></div></div>
+    <div class="card"><h3>Device Control</h3><span class="sub">Blynk V3 / V0</span>
+      <div class="sw"><span class="clk" onclick="$('t3').click()">💡 LED 1 (V3)</span><button class="tg" id="t3"></button></div>
+      <div class="sw"><span class="clk" onclick="$('t0').click()">💡 LED 2 (V0)</span><button class="tg" id="t0"></button></div>
+      <div style="margin-top:12px;display:flex;justify-content:space-between;font-size:13px"><span class="up clk" onclick="go('devices')">Online <b id="onl">1</b></span><span class="dn clk" onclick="go('devices')">Offline <b id="ofl">0</b></span></div>
+      <div id="gScore" class="clk" onclick="go('devices')" title="ดูอุปกรณ์"></div></div>
+  </div>
+
+  <div class="grid g2">
+    <div class="card"><h3 class="clk" onclick="go('sensors')">Sensor Overview →</h3><span class="sub">Temperature (V1) &amp; Humidity (V2) — live</span><div style="margin:10px 0"><button class="btn g" onclick="serie('T')">Temp</button><button class="btn g" onclick="serie('H')">Humidity</button><button class="btn" onclick="serie('B')">Both</button><button class="btn g" id="pbtn" onclick="pause()">⏸ Pause</button></div><div id="cArea"></div></div>
+    <div class="card"><h3 class="clk" onclick="go('analytics')">Live Readings →</h3><span class="sub">Temperature trend</span><div id="cBar"></div>
+      <div class="mini">
+        <div class="clk" onclick="go('sensors')"><span class="lbl"><span class="ico" style="width:22px;height:22px;font-size:11px;border-radius:7px">🌡</span>Temperature</span><b id="mT">--</b><div class="bar"><i id="pT"></i></div></div>
+        <div class="clk" onclick="go('sensors')"><span class="lbl"><span class="ico" style="width:22px;height:22px;font-size:11px;border-radius:7px">💧</span>Humidity</span><b id="mH">--</b><div class="bar"><i id="pH"></i></div></div>
+        <div class="clk" onclick="go('analytics')"><span class="lbl"><span class="ico" style="width:22px;height:22px;font-size:11px;border-radius:7px">⚡</span>Power</span><b id="mP">--</b><div class="bar"><i id="pP"></i></div></div>
+        <div class="clk" onclick="go('devices')"><span class="lbl"><span class="ico" style="width:22px;height:22px;font-size:11px;border-radius:7px">📡</span>Devices</span><b id="mD">--</b><div class="bar"><i id="pD"></i></div></div>
+      </div></div>
+  </div>
+
+  <div class="grid g2b">
+    <div class="card" style="overflow-x:auto"><h3>Connected Devices <a class="lk" onclick="go('devices')">View all →</a></h3>
+      <table class="tbl"><thead><tr><th>Device</th><th>Location</th><th>Status</th><th>Signal</th><th>Updated</th></tr></thead><tbody id="tb"></tbody></table></div>
+    <div class="card"><h3>Recent Events <a class="lk" onclick="go('alerts')">Alerts →</a></h3><ul class="tl" id="ev"></ul></div>
+  </div>
+</div><!-- /dashboard -->
+
+<div class="view" id="v-devices"><div class="card" style="overflow-x:auto"><h3>Devices</h3>
+<table class="tbl"><thead><tr><th>Device</th><th>Location</th><th>Status</th><th>Signal</th><th>Actions</th></tr></thead><tbody id="dtb"></tbody></table></div></div>
+
+<div class="view" id="v-sensors"><div class="grid g2b" style="grid-template-columns:1fr 1fr">
+<div class="card"><span class="lbl">🌡 Temperature (V1)</span><div class="big" id="sT">--</div><button class="btn" onclick="refresh()">Read now</button></div>
+<div class="card"><span class="lbl">💧 Humidity (V2)</span><div class="big" id="sH">--</div><button class="btn" onclick="refresh()">Read now</button></div></div>
+<div class="card narrow"><h3>Virtual Pin Tester</h3><span class="sub">อ่าน / เขียนค่า pin ผ่าน Blynk API</span>
+<select class="in" id="pp"><option>V0</option><option>V1</option><option>V2</option><option selected>V3</option></select>
+<input class="in" id="pv" placeholder="value (เช่น 1)">
+<button class="btn" onclick="pinSend()">Send</button><button class="btn g" onclick="pinRead()">Read</button><div id="pr" class="sub" style="margin-top:8px"></div></div></div>
+
+<div class="view" id="v-alerts"><div class="grid" style="grid-template-columns:1fr 1.4fr">
+<div class="card"><h3>Alert Rules</h3>
+<div class="sw"><span>เปิดการแจ้งเตือน</span><button class="tg on" id="aon"></button></div>
+<label class="lbl">Temp สูงสุด (°C)</label><input class="in" id="aT" type="number" value="35">
+<label class="lbl">Humidity สูงสุด (%)</label><input class="in" id="aH" type="number" value="85">
+<button class="btn" onclick="saveAlert()">Save</button></div>
+<div class="card"><h3>Alert History</h3><ul class="tl" id="al"></ul><button class="btn g" onclick="alertLog.length=0;drawAlerts()">Clear</button></div></div></div>
+
+<div class="view" id="v-analytics"><div class="grid g4" id="an"></div>
+<div class="card"><h3>Data</h3><span class="sub" id="cnt"></span><br><br><button class="btn" onclick="exportCSV()">Export CSV</button><button class="btn r" onclick="hist.length=0;drawStats();toast('ล้างข้อมูลแล้ว')">Clear data</button></div></div>
+
+<div class="view" id="v-settings"><div class="card narrow"><h3>Settings</h3>
+<label class="lbl">Blynk Auth Token</label><input class="in" id="sTok">
+<label class="lbl">Refresh interval</label><select class="in" id="sInt"><option value="2000">2 วินาที</option><option value="3000">3 วินาที</option><option value="5000">5 วินาที</option><option value="10000">10 วินาที</option></select>
+<div class="sw"><span>ใช้ข้อมูลจำลองเมื่อเชื่อมต่อไม่ได้</span><button class="tg" id="sMock"></button></div><br>
+<button class="btn" onclick="saveSet()">Save</button><button class="btn g" onclick="localStorage.removeItem('iotcfg');location.reload()">Reset</button><button class="btn g" onclick="testConn()">Test connection</button><pre id="tr" class="sub" style="white-space:pre-wrap;margin-top:12px;word-break:break-all"></pre></div></div>
+
+<div class="view" id="v-profile"><div class="card narrow"><h3>Profile</h3>
+<label class="lbl">ชื่อที่แสดง</label><input class="in" id="pn"><button class="btn" onclick="setName($('pn').value)">Save</button><button class="btn r" onclick="$('uname').textContent='IoT Student';toast('ออกจากระบบแล้ว');go('signin')">Sign Out</button></div></div>
+
+<div class="view" id="v-signin"><div class="card narrow"><h3>Sign In</h3><span class="sub">เดโมในเครื่อง (ไม่ได้ส่งข้อมูลไปที่ใด)</span><br><br>
+<input class="in" id="siE" placeholder="Email"><input class="in" id="siP" type="password" placeholder="Password">
+<button class="btn" onclick="auth('siE','siP')">Sign In</button><button class="btn g" onclick="go('signup')">Sign Up</button></div></div>
+
+<div class="view" id="v-signup"><div class="card narrow"><h3>Sign Up</h3><span class="sub">เดโมในเครื่อง</span><br><br>
+<input class="in" id="suN" placeholder="Name"><input class="in" id="suE" placeholder="Email"><input class="in" id="suP" type="password" placeholder="Password">
+<button class="btn" onclick="auth('suE','suP','suN')">Create account</button><button class="btn g" onclick="go('signin')">Sign In</button></div></div>
+</main>
+<div class="toast" id="toast"></div>
+<div class="mdl" id="md" onclick="if(event.target===this)closeM()"><div class="card narrow" id="mb" style="background:#0b1030;width:100%"></div></div>
+
+<script>
+/* ===== CONFIG ===== */
+const CFG={TOKEN:"5ykccqFcHkzPd2SpoQj3pErkY9jWSXTn",BASE:"https://sgp1.blynk.cloud/external/api",
+ PIN:{LED2:"V0",TEMP:"V1",HUM:"V2",LED1:"V3"},INTERVAL:3000,MOCK_IF_FAIL:true};
+const $=id=>document.getElementById(id);
+const C={blue:"#0075FF",cyan:"#21D4FD",green:"#01B574",red:"#E31A1A",orange:"#FFB547",gray:"#A0AEC0"};
+
+/* ===== BLYNK API ===== */
+const bget=async p=>{const r=await fetch(`${CFG.BASE}/get?token=${CFG.TOKEN}&${p}`);const t=await r.text();if(!r.ok)throw new Error(r.status+" "+t.slice(0,80));return t.replace(/[\[\]"]/g,"")};
+const bset=async(p,v)=>{const u=`${CFG.BASE}/update?token=${CFG.TOKEN}&${p}=${v}`;
+ try{const r=await fetch(u);if(!r.ok)throw new Error(r.status+" "+(await r.text()).slice(0,80))}
+ catch(e){if(e instanceof TypeError){await fetch(u,{mode:"no-cors"});return}throw e}};
+
+/* ===== CHARTS ===== */
+const base={chart:{toolbar:{show:false},background:"transparent",foreColor:C.gray,animations:{enabled:true,easing:"easeinout",dynamicAnimation:{speed:800}}},grid:{borderColor:"rgba(255,255,255,.1)",strokeDashArray:5},tooltip:{theme:"dark"}};
+const N=20,tArr=Array(N).fill(null).map((_,i)=>({x:i,y:0})),hArr=tArr.map(o=>({...o}));
+let tick=0;
+const area=new ApexCharts($("cArea"),{...base,chart:{...base.chart,type:"area",height:300},series:[{name:"Temperature °C",data:[]},{name:"Humidity %",data:[]}],
+ stroke:{curve:"smooth",width:3},colors:[C.blue,C.cyan],dataLabels:{enabled:false},fill:{type:"gradient",gradient:{shadeIntensity:1,opacityFrom:.5,opacityTo:0}},
+ xaxis:{type:"category",labels:{show:false},axisBorder:{show:false},axisTicks:{show:false}},legend:{labels:{colors:"#fff"}}});
+const bar=new ApexCharts($("cBar"),{...base,chart:{...base.chart,type:"bar",height:190},series:[{name:"Temp",data:[]}],colors:["#fff"],plotOptions:{bar:{borderRadius:6,columnWidth:"45%"}},dataLabels:{enabled:false},xaxis:{labels:{show:false},axisBorder:{show:false},axisTicks:{show:false}},yaxis:{labels:{style:{colors:C.gray}}}});
+const gauge=(el,val,c1,c2,label)=>new ApexCharts($(el),{chart:{type:"radialBar",height:el==="gHealth"?230:160,sparkline:{enabled:true}},series:[val],
+ plotOptions:{radialBar:{startAngle:el==="gHealth"?-110:-135,endAngle:el==="gHealth"?110:135,hollow:{size:"62%"},track:{background:"rgba(255,255,255,.1)"},dataLabels:{name:{show:false},value:{show:el!=="gHealth",color:"#fff",fontSize:"24px",fontWeight:700,formatter:v=>label?label(v):v+"%"}}}},
+ fill:{type:"gradient",gradient:{shade:"dark",type:"horizontal",gradientToColors:[c2],stops:[0,100]}},colors:[c1],stroke:{lineCap:"round"}});
+const gH=gauge("gHealth",95,C.blue,C.cyan),gS=gauge("gScore",93,C.green,C.cyan,v=>(v/10).toFixed(1));
+[area,bar,gH,gS].forEach(c=>c.render());
+
+/* ===== STATE / UI ===== */
+const tdat=[],hdat=[];
+let online=false;
+const devices=[
+ {n:"ESP32 · IoT1 (Blynk)",l:"Lab / Sing Buri",live:true,sig:92},
+ {n:"Gateway-A",l:"Building 1",s:"on",sig:88},{n:"Sensor-Hub 07",l:"Warehouse",s:"warn",sig:41},{n:"Pump Ctrl",l:"Greenhouse",s:"off",sig:0}];
+const events=[];
+function log(t,c){events.unshift({t,c,time:new Date().toLocaleTimeString("th-TH")});events.length=6;
+ $("ev").innerHTML=events.map((e,i)=>`<li class="clk" style="--c:${e.c}" onclick="evModal(${i})"><div>${e.t}<small>${e.time}</small></div></li>`).join("")}
+function drawTable(){const now=new Date().toLocaleTimeString("th-TH");
+ $("tb").innerHTML=devices.map((d,i)=>{const s=d.live?(online?"on":"off"):d.s;
+ const cls={on:"b-on",off:"b-off",warn:"b-warn"}[s],txt={on:"Online",off:"Offline",warn:"Warning"}[s];
+ return `<tr class="clk" onclick="devModal(${i})"><td><b>${d.n}</b></td><td>${d.l}</td><td><span class="badge ${cls}">${txt}</span></td><td>${d.live&&!online?0:d.sig}%</td><td class="sub">${now}</td></tr>`}).join("");
+ const on=devices.filter(d=>d.live?online:d.s==="on").length;$("onl").textContent=on;$("ofl").textContent=devices.length-on}
+function setConn(ok,mock){const c=$("conn");c.textContent=ok?"● Blynk connected":(mock?"● mock data ("+lastErr+")":"● offline ("+lastErr+")");c.style.color=ok?C.green:C.orange;
+ if(online!==ok){online=ok;log(ok?"Blynk device connected":"Blynk unreachable — using mock data",ok?C.green:C.red)}drawTable()}
+function setToggle(id,v){$(id).classList.toggle("on",String(v)==="1")}
+function push(t,h){tick++;tdat.push({x:tick,y:+t.toFixed(1)});hdat.push({x:tick,y:+h.toFixed(1)});if(tdat.length>N){tdat.shift();hdat.shift()}
+ area.updateSeries([{name:"Temperature °C",data:tdat},{name:"Humidity %",data:hdat}]);
+ bar.updateSeries([{name:"Temp",data:tdat.slice(-10)}]);
+ const pw=380+Math.random()*60;$("kwh").textContent=Math.round(pw);
+ $("mT").textContent=t.toFixed(1)+" °C";$("pT").style.width=Math.min(100,t/50*100)+"%";
+ $("mH").textContent=h.toFixed(1)+" %";$("pH").style.width=Math.min(100,h)+"%";
+ $("mP").textContent=Math.round(pw)+" W";$("pP").style.width=pw/5+"%";
+ $("mD").textContent=$("onl").textContent+"/"+devices.length;$("pD").style.width=($("onl").textContent/devices.length*100)+"%"}
+
+let lastErr='',timer,lastT=28,lastH=60;
+async function refresh(){
+ const t0=performance.now();
+ try{
+  const [t,h,l1,l2]=await Promise.all([bget(CFG.PIN.TEMP),bget(CFG.PIN.HUM),bget(CFG.PIN.LED1),bget(CFG.PIN.LED2)]);
+  const lat=performance.now()-t0,hv=Math.max(50,Math.round(100-lat/20));
+  lastT=parseFloat(t)||0;lastH=parseFloat(h)||0;
+  setToggle("t3",l1);setToggle("t0",l2);
+  $("hv").textContent=hv+"%";gH.updateSeries([hv]);gS.updateSeries([Math.min(100,hv-2)]);
+  setConn(true);push(lastT,lastH);
+ }catch(e){
+  lastErr=e.message;if(CFG.MOCK_IF_FAIL){lastT+=(Math.random()-.5)*1.2;lastH+=(Math.random()-.5)*2;setConn(false,true);push(lastT,lastH)}else setConn(false)
+ }
+}
+async function toggle(id,pin){
+ const el=$(id),nv=el.classList.contains("on")?0:1;setToggle(id,nv);
+ try{await bset(pin,nv);log(`${pin==="V3"?"LED 1":"LED 2"} (${pin}) → ${nv?"ON":"OFF"}`,nv?C.green:C.gray)}
+ catch(e){const nm=pin==="V3"?"LED 1":"LED 2";
+  if(CFG.MOCK_IF_FAIL){log(`${nm} (${pin}) → ${nv?"ON":"OFF"} (จำลอง)`,C.orange);toast(`โหมดจำลอง: ส่งไป Blynk ไม่สำเร็จ (${e.message})`)}
+  else{setToggle(id,nv?0:1);log(`ส่งคำสั่ง ${pin} ไม่สำเร็จ`,C.red);toast("ส่งคำสั่งไม่สำเร็จ: "+e.message)}}
+}
+$("t3").onclick=()=>toggle("t3",CFG.PIN.LED1);
+$("t0").onclick=()=>toggle("t0",CFG.PIN.LED2);
+log("Dashboard started",C.blue);drawTable();refresh();timer=setInterval(refresh,CFG.INTERVAL);
+
+/* ===== NAVIGATION & ACTIONS ===== */
+const VN={dashboard:"Dashboard",devices:"Devices",sensors:"Sensors",alerts:"Alerts",analytics:"Analytics",settings:"Settings",profile:"Profile",signin:"Sign In",signup:"Sign Up"};
+const hist=[],alertLog=[];let unread=0,lastAlert=0,A={on:true,t:35,h:85},cur="dashboard";
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("on"),2600)}
+function go(v){cur=v;document.querySelectorAll(".view").forEach(e=>e.classList.toggle("on",e.id==="v-"+v));
+ document.querySelectorAll(".mi").forEach(e=>e.classList.toggle("on",e.dataset.v===v));
+ document.querySelector(".bc").innerHTML="<a class=lk style='margin:0;color:var(--gray)' onclick=\"go('dashboard')\">Pages</a> / "+VN[v]+"<b>"+VN[v]+"</b>";$("sb").classList.remove("open");scrollTo(0,0);
+ if(v==="alerts"){unread=0;bell()}({devices:drawDev,alerts:drawAlerts,analytics:drawStats,settings:loadSet,profile:()=>$("pn").value=$("uname").textContent})[v]?.()}
+document.querySelectorAll(".mi").forEach(e=>e.onclick=()=>go(e.dataset.v));
+const bell=()=>$("bell").textContent="🔔"+(unread?" "+unread:"");
+$("q").onkeydown=e=>{if(e.key!=="Enter")return;const q=e.target.value.trim().toLowerCase();if(!q)return;
+ const k=Object.keys(VN).find(k=>VN[k].toLowerCase().includes(q)||k.includes(q));k?go(k):toast("ไม่พบหน้า: "+q);e.target.value=""};
+function liveStatus(){toast(online?"Blynk เชื่อมต่อแล้ว ✔ T="+lastT.toFixed(1)+"°C H="+lastH.toFixed(0)+"%":"ใช้ข้อมูลจำลอง (Blynk ไม่ตอบสนอง)");setTimeout(()=>go("sensors"),900)}
+$("aon").onclick=e=>e.target.classList.toggle("on");
+$("sMock").onclick=e=>e.target.classList.toggle("on");
+document.querySelectorAll(".tr span,.stat").forEach(e=>e.style.cursor="pointer");
+
+/* devices */
+function drawDev(){$("dtb").innerHTML=devices.map((d,i)=>{const s=d.live?(online?"on":"off"):d.s;const c={on:"b-on",off:"b-off",warn:"b-warn"}[s],t={on:"Online",off:"Offline",warn:"Warning"}[s];
+ const a=d.live?`<button class="btn" onclick="ping(${i})">Ping</button><button class="btn g" onclick="toggle('t3','V3');setTimeout(drawDev,400)">LED 1</button><button class="btn g" onclick="toggle('t0','V0');setTimeout(drawDev,400)">LED 2</button>`:`<button class="btn g" onclick="ping(${i})">Ping</button>`;
+ return `<tr><td><b>${d.n}</b></td><td>${d.l}</td><td><span class="badge ${c}">${t}</span></td><td>${d.live&&!online?0:d.sig}%</td><td>${a}</td></tr>`}).join("")}
+async function ping(i){const d=devices[i];if(d.live){await refresh();toast(online?"Ping สำเร็จ ✔":"ไม่ตอบสนอง ✖")}else toast(d.n+": "+(d.s==="off"?"ไม่ตอบสนอง ✖":"Ping สำเร็จ (จำลอง)"));drawDev()}
+
+/* sensors pin tester */
+async function pinSend(){const p=$("pp").value,v=$("pv").value;if(v==="")return toast("กรอกค่าก่อน");try{await bset(p,v);toast(`ส่ง ${p}=${v} สำเร็จ`);if(p==="V3")setToggle("t3",v);if(p==="V0")setToggle("t0",v)}catch(e){toast("ส่งไม่สำเร็จ ("+e.message+")")}}
+async function pinRead(){const p=$("pp").value;try{$("pr").textContent=p+" = "+await bget(p)}catch(e){$("pr").textContent="อ่านไม่สำเร็จ ("+e.message+")"}}
+
+/* alerts */
+function saveAlert(){A={on:$("aon").classList.contains("on"),t:+$("aT").value,h:+$("aH").value};toast("บันทึกกฎแจ้งเตือนแล้ว")}
+function drawAlerts(){$("aon").classList.toggle("on",A.on);$("aT").value=A.t;$("aH").value=A.h;
+ $("al").innerHTML=alertLog.length?alertLog.map(e=>`<li style="--c:${C.orange}"><div>${e.t}<small>${e.time}</small></div></li>`).join(""):'<li class="sub">ยังไม่มีการแจ้งเตือน</li>'}
+function checkAlert(t,h){if(!A.on||Date.now()-lastAlert<15000)return;
+ const m=t>A.t?`อุณหภูมิสูง ${t.toFixed(1)}°C (> ${A.t})`:h>A.h?`ความชื้นสูง ${h.toFixed(0)}% (> ${A.h})`:null;
+ if(m){lastAlert=Date.now();alertLog.unshift({t:m,time:new Date().toLocaleTimeString("th-TH")});alertLog.length=Math.min(alertLog.length,30);log("⚠ "+m,C.orange);toast("⚠ "+m);if(cur!=="alerts"){unread++;bell()}else drawAlerts()}}
+
+/* analytics */
+function drawStats(){const f=k=>hist.map(x=>x[k]);const st=a=>a.length?[Math.min(...a),Math.max(...a),a.reduce((x,y)=>x+y,0)/a.length]:[0,0,0];
+ const [a,b,c]=st(f("t")),[d,e,g]=st(f("h"));
+ const card=(l,v,u)=>`<div class="card"><span class="lbl">${l}</span><div class="big">${v.toFixed(1)}<span class="sub"> ${u}</span></div></div>`;
+ $("an").innerHTML=card("Temp Min",a,"°C")+card("Temp Max",b,"°C")+card("Temp Avg",c,"°C")+card("Humidity Avg",g,"%");
+ $("cnt").textContent="จำนวนข้อมูลที่เก็บในหน้านี้: "+hist.length+" จุด"}
+function exportCSV(){if(!hist.length)return toast("ยังไม่มีข้อมูล");const csv="time,temperature,humidity\n"+hist.map(x=>`${x.time},${x.t},${x.h}`).join("\n");
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="iot-data.csv";a.click();toast("ดาวน์โหลด CSV แล้ว")}
+
+/* settings / profile / auth */
+function loadSet(){$("sTok").value=CFG.TOKEN;$("sInt").value=CFG.INTERVAL;$("sMock").classList.toggle("on",CFG.MOCK_IF_FAIL)}
+function saveSet(){CFG.TOKEN=$("sTok").value.trim();CFG.INTERVAL=+$("sInt").value;CFG.MOCK_IF_FAIL=$("sMock").classList.contains("on");
+ clearInterval(timer);timer=setInterval(refresh,CFG.INTERVAL);try{localStorage.setItem("iotcfg",JSON.stringify({TOKEN:CFG.TOKEN,INTERVAL:CFG.INTERVAL,MOCK_IF_FAIL:CFG.MOCK_IF_FAIL,name:$("uname").textContent}))}catch(e){}
+ toast("บันทึกการตั้งค่าแล้ว");refresh()}
+function setName(n){n=n.trim();if(!n)return toast("กรอกชื่อก่อน");$("uname").textContent=n;try{const c=JSON.parse(localStorage.getItem("iotcfg")||"{}");c.name=n;localStorage.setItem("iotcfg",JSON.stringify(c))}catch(e){}toast("บันทึกชื่อแล้ว")}
+function auth(e,p,n){const em=$(e).value.trim(),pw=$(p).value;if(!em||!pw)return toast("กรอกอีเมลและรหัสผ่าน");
+ setName(n&&$(n).value.trim()||em.split("@")[0]);toast("ยินดีต้อนรับ "+$("uname").textContent);go("dashboard")}
+try{const c=JSON.parse(localStorage.getItem("iotcfg")||"{}");if(c.TOKEN){CFG.TOKEN=c.TOKEN;CFG.INTERVAL=c.INTERVAL||3000;CFG.MOCK_IF_FAIL=c.MOCK_IF_FAIL!==false;clearInterval(timer);timer=setInterval(refresh,CFG.INTERVAL)}if(c.name)$("uname").textContent=c.name}catch(e){}
+
+/* hook into data push */
+const _push=push;push=function(t,h){_push(t,h);hist.push({time:new Date().toISOString(),t:+t.toFixed(1),h:+h.toFixed(1)});if(hist.length>500)hist.shift();
+ $("sT").textContent=t.toFixed(1)+" °C";$("sH").textContent=h.toFixed(1)+" %";checkAlert(t,h);if(cur==="analytics")drawStats();if(cur==="devices")drawDev()};
+
+/* ===== MODALS & EXTRA CLICKS ===== */
+function openM(h){$("mb").innerHTML=h+'<br><button class="btn g" onclick="closeM()">Close</button>';$("md").classList.add("on")}
+function closeM(){$("md").classList.remove("on")}
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeM()});
+function devModal(i){const d=devices[i],s=d.live?(online?"Online":"Offline"):({on:"Online",off:"Offline",warn:"Warning"})[d.s];
+ openM(`<h3>${d.n}</h3><p class="sub">${d.l}</p><p style="margin:12px 0">Status: <b>${s}</b><br>Signal: <b>${d.live&&!online?0:d.sig}%</b></p><button class="btn" onclick="closeM();ping(${i})">Ping</button>`+(d.live?`<button class="btn g" onclick="closeM();toggle('t3','V3')">LED 1</button><button class="btn g" onclick="closeM();toggle('t0','V0')">LED 2</button>`:""))}
+function evModal(i){const e=events[i];if(!e)return;openM(`<h3>Event</h3><p style="margin:12px 0">${e.t}</p><p class="sub">${e.time}</p>`)}
+async function netTest(){const t0=performance.now();
+ try{await bget(CFG.PIN.TEMP);openM(`<h3>Network Health</h3><p style="margin:12px 0">Latency: <b>${Math.round(performance.now()-t0)} ms</b> ✔ Blynk ตอบสนอง</p><button class="btn" onclick="closeM();netTest()">Test again</button>`)}
+ catch(e){openM(`<h3>Network Health</h3><p style="margin:12px 0">❌ เชื่อมต่อ Blynk ไม่ได้ (${e.message})</p><button class="btn" onclick="closeM();netTest()">Test again</button>`)}}
+function serie(k){["Temperature °C","Humidity %"].forEach((n,i)=>{(k==="B"||(k==="T"&&i===0)||(k==="H"&&i===1))?area.showSeries(n):area.hideSeries(n)})}
+let paused=false;
+function pause(){paused=!paused;clearInterval(timer);if(!paused){timer=setInterval(refresh,CFG.INTERVAL);refresh()}
+ $("pbtn").textContent=paused?"▶ Resume":"⏸ Pause";toast(paused?"หยุดอัปเดตชั่วคราว":"อัปเดตต่อแล้ว")}
+
+async function testConn(){const tok=$("sTok").value.trim()||CFG.TOKEN,out=[];$("tr").textContent="กำลังทดสอบ...";
+ for(const p of["V1","V3"]){try{const r=await fetch(`${CFG.BASE}/get?token=${tok}&${p}`);out.push(`${p}: HTTP ${r.status} → ${(await r.text()).slice(0,100)}`)}catch(e){out.push(`${p}: ${e.message} (เครือข่ายหรือ CORS ถูกบล็อก)`)}}
+ try{const r=await fetch(`${CFG.BASE}/isHardwareConnected?token=${tok}`);out.push("Device connected: "+(await r.text()))}catch(e){out.push("isHardwareConnected: "+e.message)}
+ $("tr").textContent=out.join("\n")}
+
+/* แจ้งเตือนเมื่อเปิดในหน้าตัวอย่างของ Claude (iframe) ซึ่งบล็อกการเชื่อมต่อภายนอก */
+if(window.top!==window){const b=document.createElement("div");
+ b.style.cssText="background:rgba(255,181,71,.15);border:1px solid #FFB547;border-radius:14px;padding:12px 16px;margin-bottom:16px;font-size:13px";
+ b.innerHTML="⚠ หน้านี้เปิดอยู่ในพรีวิวของ Claude ซึ่งบล็อกการเชื่อมต่อ Blynk — กด <b>ดาวน์โหลดไฟล์</b> แล้วดับเบิลคลิกเปิดในเบราว์เซอร์ของคุณ จึงจะควบคุม Blynk ได้";
+ document.querySelector("main").prepend(b)}
+</script>
+</body>
+</html>
