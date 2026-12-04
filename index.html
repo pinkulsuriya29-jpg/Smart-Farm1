@@ -1,43 +1,32 @@
 <!DOCTYPE html>
-<html lang="th">
+<html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Smart Farm IoT Dashboard</title>
-  <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Cake Scale</title>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <main class="dashboard" aria-label="Smart Farm IoT Dashboard">
-    <div class="toolbar">
-      <button id="randomNow" type="button">สุ่มค่าตอนนี้</button>
-      <button id="allToggle" type="button">เปิดทั้งหมด</button>
+  <div id="stage">
+    <!-- 4 กล่องด้านบน -->
+    <div class="box" id="weightBox"><span id="weight">0 G</span></div>
+
+    <div class="box clickable" id="cakeBox">
+      <span id="cakeLabel">YOUR CAKE<span class="tri">▼</span></span>
+      <ul id="cakeMenu" class="hidden"></ul>
     </div>
 
-    <div class="reading temp" id="temperature">--</div>
-    <div class="reading humidity" id="humidity">--</div>
-    <div class="reading light" id="light">--</div>
-    <div class="reading water" id="water">--</div>
+    <div class="box" id="ingBox"><span id="ingredient">INGRADIENGS</span></div>
+    <div class="box" id="stepBox"><span id="step">STEP 0/0</span></div>
 
-    <label class="switch-wrap temp" title="เปิด/ปิดการอัปเดตอุณหภูมิ">
-      <input class="switch" type="checkbox" data-sensor="temperature" checked aria-label="เปิดปิดอุณหภูมิ">
-    </label>
-    <label class="switch-wrap humidity" title="เปิด/ปิดการอัปเดตความชื้น">
-      <input class="switch" type="checkbox" data-sensor="humidity" checked aria-label="เปิดปิดความชื้น">
-    </label>
-    <label class="switch-wrap light" title="เปิด/ปิดการอัปเดตค่าความสว่าง">
-      <input class="switch" type="checkbox" data-sensor="light" checked aria-label="เปิดปิดค่าแสง">
-    </label>
-    <label class="switch-wrap water" title="เปิด/ปิดการอัปเดตระดับน้ำ">
-      <input class="switch" type="checkbox" data-sensor="water" checked aria-label="เปิดปิดระดับน้ำ">
-    </label>
+    <!-- ปุ่ม -->
+    <button class="pill" id="tareBtn">TARE</button>
+    <button class="pill" id="nextBtn">NEXT</button>
 
-    <div class="status temp" id="status-temperature">● ON</div>
-    <div class="status humidity" id="status-humidity">● ON</div>
-    <div class="status light" id="status-light">● ON</div>
-    <div class="status water" id="status-water">● ON</div>
-
-    <div class="hint">กดสวิตช์เพื่อหยุด/เริ่มการสุ่มค่าของเซนเซอร์แต่ละตัว</div>
-  </main>
+    <!-- คำอธิบายขั้นตอน -->
+    <p id="desc">select your cake first.</p>
+  </div>
   <script src="script.js"></script>
 </body>
 </html>
