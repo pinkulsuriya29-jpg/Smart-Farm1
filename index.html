@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เข้าสู่ระบบ - Smart Farm Highland</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- ฉากหลังภูเขาหิมะและท้องฟ้า -->
+    <div class="scenery-container" aria-hidden="true">
+        <div class="cloud cloud-1"></div>
+        <div class="cloud cloud-2"></div>
+        <div class="snow-layer"></div>
+        <svg class="mountain-svg" viewBox="0 0 1440 420" preserveAspectRatio="none">
+            <!-- ทิวเขาไกล -->
+            <polygon points="0,420 0,230 220,90 460,250 720,75 1010,240 1260,110 1440,210 1440,420" fill="#4ea8de" opacity="0.65"/>
+            <!-- ยอดหิมะทิวเขาไกล -->
+            <polygon points="220,90 155,138 195,132 220,152 248,130 285,140" fill="#ffffff" opacity="0.85"/>
+            <polygon points="720,75 645,130 692,122 720,145 752,120 798,132" fill="#ffffff" opacity="0.85"/>
+            <polygon points="1260,110 1190,155 1235,148 1260,166 1290,146 1330,156" fill="#ffffff" opacity="0.85"/>
+
+            <!-- ทิวเขากลาง -->
+            <polygon points="0,420 0,290 160,175 390,310 610,150 890,315 1130,165 1440,295 1440,420" fill="#2b5876" opacity="0.85"/>
+            <!-- ยอดหิมะทิวเขากลาง -->
+            <polygon points="160,175 108,215 142,208 160,224 182,206 212,216" fill="#caf0f8"/>
+            <polygon points="610,150 545,198 585,190 610,210 640,188 678,200" fill="#ffffff"/>
+            <polygon points="1130,165 1068,210 1105,202 1130,220 1158,200 1195,212" fill="#ffffff"/>
+
+            <!-- เนินหิมะด้านหน้า -->
+            <path d="M0,335 Q360,275 720,330 T1440,310 L1440,420 L0,420 Z" fill="#e0fbfc"/>
+            <path d="M0,365 Q480,320 960,365 T1440,350 L1440,420 L0,420 Z" fill="#ffffff"/>
+        </svg>
+    </div>
+
+    <main class="main-wrapper">
+        <div class="farm-card login-box">
+            <span class="farm-badge">Smart Farm Station • iot1</span>
+            <h1 class="page-title">เข้าสู่ระบบควบคุมฟาร์ม</h1>
+            <p class="page-subtitle">ตรวจสอบสิทธิ์ผู้ใช้งานผ่านระบบ Blynk Cloud (V4 / V5)</p>
+
+            <form id="loginForm" autocomplete="off">
+                <div class="form-group">
+                    <label for="usernameInput">ชื่อผู้ใช้งาน (User - V4)</label>
+                    <input type="text" id="usernameInput" class="form-control" placeholder="กรอกชื่อผู้ใช้งาน" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="passwordInput">รหัสผ่าน (Password - V5)</label>
+                    <input type="password" id="passwordInput" class="form-control" placeholder="กรอกรหัสผ่าน" required>
+                </div>
+
+                <button type="submit" id="loginBtn" class="btn-animated btn-full">
+                    เข้าสู่หน้าควบคุมฟาร์ม
+                </button>
+            </form>
+
+            <div id="loginStatus" class="alert-msg"></div>
+        </div>
+        <div class="footer-note">ระบบเกษตรอัจฉริยะบนพื้นที่สูง • เชื่อมต่อข้อมูลเรียลไทม์</div>
+    </main>
+
+    <!-- แยกไฟล์ API Key ออกจากหน้าหลัก -->
+    <script src="config.js"></script>
+    <script>
+        // หากล็อกอินค้างไว้แล้ว ให้ข้ามไปหน้า dashboard.html ทันที
+        if (sessionStorage.getItem("smartfarm_logged_in") === "true") {
+            window.location.href = "dashboard.html";
+        }
+
+        const loginForm = document.getElementById("loginForm");
+        const loginStatus = document.getElementById("loginStatus");
+        const loginBtn = document.getElementById("loginBtn");
+
+        function showMessage(text, type) {
+            loginStatus.textContent = text;
+            loginStatus.className = "alert-msg " + (type === "error" ? "alert-error" : "alert-info");
+        }
+
+        async function fetchBlynkPin(pin) {
+            const url = `${BLYNK_CONFIG.SERVER}/get?token=${BLYNK_CONFIG.AUTH_TOKEN}&${pin}`;
+            const response = await fetch(url);
+            if (!response.ok) {
+                throw new Error(`ไม่สามารถเชื่อมต่อ ${pin} ได้ (HTTP ${response.status})`);
+            }
+            const rawText = await response.text();
+            // รองรับทั้งค่าข้อความธรรมดา และ JSON array เช่น ["admin"]
+            try {
+                const parsed = JSON.parse(rawText);
+                return Array.isArray(parsed) ? String(parsed[0]).trim() : String(parsed).trim();
+            } catch (e) {
+                return rawText.trim();
+            }
+        }
+
+        loginForm.addEventListener("submit", async function(event) {
+            event.preventDefault();
+
+            const inputUser = document.getElementById("usernameInput").value.trim();
+            const inputPass = document.getElementById("passwordInput").value.trim();
+
+            loginBtn.disabled = true;
+            showMessage("กำลังตรวจสอบข้อมูลกับเซิร์ฟเวอร์ Blynk...", "info");
+
+            try {
+                // ดึงค่า User (V4) และ Password (V5) พร้อมกัน
+                const [blynkUser, blynkPass] = await Promise.all([
+                    fetchBlynkPin(BLYNK_CONFIG.PINS.LOGIN_USER),
+                    fetchBlynkPin(BLYNK_CONFIG.PINS.LOGIN_PASS)
+                ]);
+
+                if (inputUser === blynkUser && inputPass === blynkPass && blynkUser !== "") {
+                    sessionStorage.setItem("smartfarm_logged_in", "true");
+                    sessionStorage.setItem("smartfarm_user", inputUser);
+                    showMessage("เข้าสู่ระบบสำเร็จ! กำลังเปิดหน้า Dashboard...", "info");
+                    setTimeout(() => {
+                        window.location.href = "dashboard.html";
+                    }, 600);
+                } else {
+                    showMessage("ชื่อผู้ใช้งานหรือรหัสผ่านไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง", "error");
+                    loginBtn.disabled = false;
+                }
+            } catch (err) {
+                showMessage("เกิดข้อผิดพลาดในการเชื่อมต่อ API: " + err.message, "error");
+                loginBtn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>
