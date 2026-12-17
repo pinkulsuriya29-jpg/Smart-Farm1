@@ -1,8 +1,8 @@
 // การตั้งค่า Blynk API Key และ Virtual Pins
 const BLYNK_CONFIG = {
-    TEMPLATE_ID: "TMPL6w3wMjSlW",
+    TEMPLATE_ID: "5ykccqFcHkzPd2SpoQj3pErkY9jWSXTn",
     TEMPLATE_NAME: "iot1",
-    AUTH_TOKEN: "TMPL6w3wMjSlW", // หากมี Auth Token 32 หลักของ Device ให้นำมาเปลี่ยนตรงนี้
+    AUTH_TOKEN: "5ykccqFcHkzPd2SpoQj3pErkY9jWSXTn", // หากมี Auth Token 32 หลักของ Device ให้นำมาเปลี่ยนตรงนี้
     SERVER: "https://sgp1.blynk.cloud/external/api",
     PINS: {
         STATUS_SWITCH: "V0", // button1(v0) สำหรับการแสดงสถานะเปิดปิด
